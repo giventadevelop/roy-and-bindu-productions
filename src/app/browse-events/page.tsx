@@ -1083,12 +1083,37 @@ export default function EventsPage() {
                         const showCompetitionLinks = event.isCompetitionEvent === true;
                         const showResultsButton = event.isCompetitionEvent === true && isPast;
                         const resultsOpen = event.id != null && !!expandedResults[event.id];
+                        let calendarLink: string | null = null;
+                        if (isUpcomingLocal && event.startDate && event.startTime) {
+                          const start = toGoogleCalendarDate(event.startDate, event.startTime);
+                          const end = toGoogleCalendarDate(event.endDate || event.startDate, event.endTime || event.startTime);
+                          if (start && end) {
+                            calendarLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${start}/${end}&details=${encodeURIComponent(event.description || '')}&location=${encodeURIComponent(event.location || '')}`;
+                          }
+                        }
 
                         // Don't render if no buttons should be shown
-                        if (!showRegisterButton && !buyTicketsTarget && !showDonationButton && !showCompetitionLinks && !showResultsButton) return null;
+                        if (!showRegisterButton && !buyTicketsTarget && !showDonationButton && !showCompetitionLinks && !showResultsButton && !calendarLink) return null;
 
                         return (
                           <div className="absolute top-4 right-4 lg:top-6 lg:right-6 z-10 flex flex-col gap-2">
+                            {calendarLink && (
+                              <a
+                                href={calendarLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-shrink-0 h-14 rounded-xl bg-orange-100 hover:bg-orange-200 flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105 px-6"
+                                title="Add to Calendar"
+                                aria-label="Add to Calendar"
+                              >
+                                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-200 flex items-center justify-center">
+                                  <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                  </svg>
+                                </div>
+                                <span className="font-semibold text-orange-700">Add to Calendar</span>
+                              </a>
+                            )}
                             {/* Register Here Button - Show if registration is required */}
                             {registerTarget && (
                             <Link
