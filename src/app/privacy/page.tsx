@@ -144,8 +144,6 @@ export default function PrivacyPage() {
             </div>
           </section>
 
-          </section>
-
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">Google AdSense and cookies</h2>
             <div className="text-gray-700 space-y-3">
