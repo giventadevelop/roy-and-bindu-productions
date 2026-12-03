@@ -22,6 +22,7 @@ export default function CircleHome6Header() {
   const homeActive = pathname === '/';
   const aboutActive = pathname === '/about';
   const filmsActive = pathname === '/films';
+  const contactActive = pathname === '/contact';
 
   const close = useCallback(() => setOpen(false), []);
   const toggle = useCallback(() => setOpen((o) => !o), []);
@@ -78,6 +79,9 @@ export default function CircleHome6Header() {
           <Link href="/films" className={`${navLinkBase} ${filmsActive ? navLinkActive : navLinkInactive}`}>
             Films
           </Link>
+          <Link href="/contact" className={`${navLinkBase} ${contactActive ? navLinkActive : navLinkInactive}`}>
+            Contact
+          </Link>
         </nav>
 
         {/* Mobile menu toggle */}
@@ -126,6 +130,13 @@ export default function CircleHome6Header() {
             onClick={close}
           >
             Films
+          </Link>
+          <Link
+            href="/contact"
+            className={`${navLinkBase} ${contactActive ? navLinkActive : navLinkInactive}`}
+            onClick={close}
+          >
+            Contact
           </Link>
         </nav>
       </div>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import CircleHome6Header from '@/components/circle-home-6/CircleHome6Header';
+import RbPageBanner from '@/components/circle-home-6/RbPageBanner';
 import CircleHome6AboutSection from '@/components/circle-home-6/CircleHome6AboutSection';
 import { RB_HERO_POSTER_JPG, ROYS_FAMILY_CHILDREN_JPG } from '@/components/circle-home-6/rbHeroMedia';
 import { filmTw } from '@/components/circle-home-6/filmDesignTokens';
@@ -22,6 +23,7 @@ export default function AboutPage() {
     >
       <CircleHome6Header />
       <main>
+        <RbPageBanner title="About" subtitle="Soulful stories from Kerala to the world." />
         <CircleHome6AboutSection compact={false} />
         <section
           className={`border-t ${filmTw.borderSubtle} bg-gradient-to-b from-[#161616] to-[#141414] py-12 md:py-16`}

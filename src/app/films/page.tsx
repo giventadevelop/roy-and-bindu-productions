@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import CircleHome6Header from '@/components/circle-home-6/CircleHome6Header';
+import RbPageBanner from '@/components/circle-home-6/RbPageBanner';
 import { filmTw } from '@/components/circle-home-6/filmDesignTokens';
 import { filmNunito, filmPlayfair } from '@/components/circle-home-6/filmFonts';
 import GiventaCreditLines from '@/components/GiventaCreditLines';
@@ -19,20 +20,12 @@ export default function FilmsPage() {
       className={`min-h-screen bg-[#161616] text-white ${filmNunito.className} ${filmNunito.variable} ${filmPlayfair.variable}`}
     >
       <CircleHome6Header />
-      <main className="pb-16 pt-6 sm:pt-8">
-        <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <header className="mb-10 text-center">
-            <p className={`text-xs font-semibold uppercase tracking-[0.35em] ${filmTw.accent}`}>R&amp;B Productions</p>
-            <h1
-              className={`${filmPlayfair.className} mt-2 text-3xl font-normal tracking-tight text-white sm:text-4xl md:text-[2.25rem]`}
-            >
-              Films
-            </h1>
-            <p className={`mx-auto mt-3 max-w-2xl text-sm sm:text-base ${filmTw.muted}`}>
-              A gallery of production stills — inspired by the layout of classic studio film pages.
-            </p>
-          </header>
-
+      <main className="pb-16">
+        <RbPageBanner
+          title="Films"
+          subtitle="A gallery of production stills — inspired by the layout of classic studio film pages."
+        />
+        <div className="mx-auto max-w-7xl px-4 pt-10 lg:px-8">
           <FilmsGalleryGrid items={FILMS_GALLERY_IMAGES} />
         </div>
       </main>

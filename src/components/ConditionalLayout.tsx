@@ -13,6 +13,7 @@ const FC_UNITED_FULL_WIDTH = [
   '/',
   '/about',
   '/films',
+  '/contact',
   '/events',
   '/matches',
   '/team',

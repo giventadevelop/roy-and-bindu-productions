@@ -341,6 +341,11 @@ export default function CircleHome6Page() {
             <ul className={`space-y-2 text-sm ${filmTw.muted}`}>
               <li>Brisbane, Queensland, Australia</li>
               <li>R&amp;B Productions — Malayalam film funding &amp; production</li>
+              <li>
+                <Link href="/contact" className="font-semibold text-white underline-offset-4 transition hover:text-[#E11D48] hover:underline">
+                  Send us a message →
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
