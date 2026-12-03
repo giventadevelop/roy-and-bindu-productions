@@ -28,7 +28,9 @@ const FC_UNITED_FULL_WIDTH = [
  */
 export default function ConditionalLayout({ children, header, footer }: ConditionalLayoutProps) {
   const pathname = usePathname();
-  const hideGlobalChrome = pathname != null && FC_UNITED_FULL_WIDTH.includes(pathname);
+  // Event ticket/checkout/registration pages render the film header and footer via EventFlowShell.
+  const isEventFlow = pathname != null && /^\/events\/[^/]+\/.+/.test(pathname);
+  const hideGlobalChrome = pathname != null && (FC_UNITED_FULL_WIDTH.includes(pathname) || isEventFlow);
 
   if (hideGlobalChrome) {
     return <>{children}</>;
