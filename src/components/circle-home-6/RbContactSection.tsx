@@ -11,6 +11,12 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
+import {
+  CONTACT_FORM_TEXT,
+  firstContactFormError,
+  submitContactForm,
+  validateContactForm,
+} from '@adwiise/site-features/contact-form';
 import { useTenantSettings } from '@/components/TenantSettingsProvider';
 import { filmTw } from './filmDesignTokens';
 import { filmPlayfair } from './filmFonts';
@@ -21,27 +27,7 @@ const CONTACT_INBOX = process.env.NEXT_PUBLIC_CONTACT_TO_EMAIL || 'sales@giventa
 const ORGANIZATION = 'R&B Productions';
 const ADDRESS = 'Brisbane, Queensland, Australia';
 
-const FRIENDLY_SEND_FAILED =
-  "We couldn't deliver your message just now. Please try again in a few minutes, or email us using the address on this page.";
-
 /** Backend may return HTTP 200 with `{ success: false, error: "..." }`. */
-function parseContactApiFailure(data: unknown): { failed: boolean; technicalDetail: string } {
-  if (!data || typeof data !== 'object') return { failed: false, technicalDetail: '' };
-  const d = data as { success?: boolean; error?: string; message?: string };
-  if (d.success === false) {
-    const raw =
-      typeof d.error === 'string' && d.error.trim()
-        ? d.error.trim()
-        : typeof d.message === 'string' && d.message.trim()
-          ? d.message.trim()
-          : '';
-    return { failed: true, technicalDetail: raw || '(success=false, no error string)' };
-  }
-  if (d.success !== true && typeof d.error === 'string' && d.error.trim()) {
-    return { failed: true, technicalDetail: d.error.trim() };
-  }
-  return { failed: false, technicalDetail: '' };
-}
 
 const inputClass =
   'w-full rounded-lg border border-[#333333] bg-[#0f0f0f] px-4 py-3 text-base text-white placeholder:text-white/40 transition focus:border-[#E11D48] focus:outline-none focus:ring-2 focus:ring-[#E11D48]/40';
@@ -68,81 +54,33 @@ export default function RbContactSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const name = fullName.trim();
-    const senderEmail = email.trim();
-    const note = message.trim();
-
-    if (!name || name.length < 2) {
+    if (isSubmitting) return;
+    const values = { name: fullName, email: email, phone: phoneNumber, message, consent };
+    const invalid = firstContactFormError(validateContactForm(values));
+    if (invalid) {
       setSubmitStatus('error');
-      setSubmitMessage('Please enter your name (at least 2 characters).');
-      return;
-    }
-    if (!senderEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) {
-      setSubmitStatus('error');
-      setSubmitMessage('Please enter a valid email address.');
-      return;
-    }
-    if (!note || note.length < 10) {
-      setSubmitStatus('error');
-      setSubmitMessage('Please enter a message (at least 10 characters).');
-      return;
-    }
-    if (!consent) {
-      setSubmitStatus('error');
-      setSubmitMessage('Please agree to data collection to submit.');
+      setSubmitMessage(invalid);
       return;
     }
 
     setIsSubmitting(true);
     setSubmitStatus('idle');
     setSubmitMessage('');
-
-    const [firstName, ...restNameParts] = name.split(/\s+/);
-    const lastName = restNameParts.join(' ').trim() || 'N/A';
-    const messageBody = phoneNumber.trim() ? `${note}\n\nPhone: ${phoneNumber.trim()}` : note;
-
-    try {
-      const response = await fetch('/api/proxy/contact-form-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          messageBody,
-          senderEmail,
-          toEmail: CONTACT_INBOX,
-          emailType: 'CONTACT',
-        }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-      const { failed: bodyFailed, technicalDetail } = parseContactApiFailure(data);
-
-      if (response.ok && !bodyFailed) {
-        setSubmitStatus('success');
-        setSubmitMessage('Thank you. Your message was sent, and a copy is on its way to the email you entered.');
-        setFullName('');
-        setEmail('');
-        setPhoneNumber('');
-        setMessage('');
-        setConsent(false);
-      } else {
-        console.error('[RbContactSection] Contact send failed', {
-          technicalDetail,
-          httpStatus: response.status,
-          responseBody: data,
-        });
-        setSubmitStatus('error');
-        setSubmitMessage(FRIENDLY_SEND_FAILED);
-      }
-    } catch (err) {
-      console.error('[RbContactSection] Contact send exception', err);
+    const result = await submitContactForm(values, { toEmail: CONTACT_INBOX });
+    setIsSubmitting(false);
+    if (!result.ok) {
+      console.error('[RbContactSection] Contact send failed', result);
       setSubmitStatus('error');
-      setSubmitMessage(FRIENDLY_SEND_FAILED);
-    } finally {
-      setIsSubmitting(false);
+      setSubmitMessage(CONTACT_FORM_TEXT.sendFailed);
+      return;
     }
+    setSubmitStatus('success');
+    setSubmitMessage(CONTACT_FORM_TEXT.sent);
+    setFullName('');
+    setEmail('');
+    setPhoneNumber('');
+    setMessage('');
+    setConsent(false);
   };
 
   const isSuccess = submitStatus === 'success';
