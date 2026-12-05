@@ -14,6 +14,7 @@ import { isRecurringEvent, getNextOccurrenceDate } from '@/lib/eventUtils';
 import { isDonationBasedEvent, isTicketedFundraiserEvent } from '@/lib/donation/utils';
 import { resolveBuyTicketsTarget, resolveRegisterTarget } from '@/lib/eventcube/utils';
 import EventCardResultsPanel from '@/components/competitions/EventCardResultsPanel';
+import { eventListFilters, todayInTimezone } from '@adwiise/site-features/events';
 // import { formatInTimeZone } from 'date-fns-tz';
 
 const EVENTS_PAGE_SIZE = 20; // Minimum events to display per page
@@ -107,7 +108,7 @@ export default function EventsPage() {
         // Build query parameters based on date filter
         // Fetch more events from backend to account for recurring event filtering
         // We fetch BACKEND_FETCH_SIZE events to ensure we have at least EVENTS_PAGE_SIZE after filtering
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+        const today = todayInTimezone(); // site-local date, see @adwiise/site-features/events
 
         // Determine which view we're loading (future or past)
         let loadingPastEvents = showPastEvents;
@@ -120,7 +121,7 @@ export default function EventsPage() {
             page: '0',
             size: '1', // Just need count, not data
             'isActive.equals': 'true',
-            'startDate.greaterThanOrEqual': today
+            'endDate.greaterThanOrEqual': today
           });
           const futureRes = await fetch(`/api/proxy/event-details?${futureQueryParams.toString()}`);
           const finalFutureCount = futureRes.ok ? parseInt(futureRes.headers.get('x-total-count') || '0', 10) : 0;
@@ -149,10 +150,9 @@ export default function EventsPage() {
         }
 
         const queryParams = new URLSearchParams({
-          sort: loadingPastEvents ? 'startDate,desc' : 'startDate,asc',
+          ...eventListFilters({ view: loadingPastEvents ? 'past' : 'upcoming', today, dateFrom: searchDateFrom, dateTo: searchDateTo }),
           page: page.toString(),
           size: BACKEND_FETCH_SIZE.toString(), // Fetch more to account for filtering
-          'isActive.equals': 'true' // Only show active events
         });
 
         // Add search filters
@@ -160,25 +160,7 @@ export default function EventsPage() {
           queryParams.append('title.contains', searchTitle.trim());
         }
 
-        // Handle date filtering - prioritize search date range over toggle
-        if (searchDateFrom || searchDateTo) {
-          // If user has specified date range, use that instead of toggle logic
-          if (searchDateFrom) {
-            queryParams.append('startDate.greaterThanOrEqual', searchDateFrom);
-          }
-          if (searchDateTo) {
-            queryParams.append('startDate.lessThanOrEqual', searchDateTo);
-          }
-        } else {
-          // No search date range specified, use toggle logic (use loadingPastEvents which respects auto-switch)
-          if (loadingPastEvents) {
-            // Show events that ended before today
-            queryParams.append('endDate.lessThan', today);
-          } else {
-            // Show events that start today or later (future events including today)
-            queryParams.append('startDate.greaterThanOrEqual', today);
-          }
-        }
+        // Date and upcoming/past filters come from eventListFilters (@adwiise/site-features/events)
 
         // Fetch paginated events with date filtering
         const eventsRes = await fetch(`/api/proxy/event-details?${queryParams.toString()}`);
