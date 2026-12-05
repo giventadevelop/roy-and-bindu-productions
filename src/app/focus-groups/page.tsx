@@ -1,44 +1,14 @@
 import Image from 'next/image';
-import { getAppUrl } from '@/lib/env';
-import FocusGroupsGridWithSearch from './FocusGroupsGridWithSearch';
+import { FocusGroupsList } from '@adwiise/site-features/focus-groups';
+import SiteFeaturesUI from '@/components/site-features/SiteFeaturesUI';
+import { sfBackend } from '@/lib/site-features/backend';
+import '@adwiise/site-features/styles.css';
+import '@/styles/site-features-theme.css';
 
-async function fetchEventsForGroup(baseUrl: string, groupId: number) {
-  try {
-    const res = await fetch(`${baseUrl}/api/proxy/event-details?focusGroupId.equals=${groupId}&isActive.equals=true&sort=startDate,asc&size=3`, { cache: 'no-store' });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
+export const dynamic = 'force-dynamic';
 
 export default async function FocusGroupsPage() {
-  const baseUrl = getAppUrl();
-  const sort = 'name,asc';
-  const size = 50;
-
-  let groups: any[] = [];
-  let total = 0;
-  try {
-    const res = await fetch(`${baseUrl}/api/proxy/focus-groups?isActive.equals=true&page=0&size=${size}&sort=${encodeURIComponent(sort)}`, {
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      groups = Array.isArray(data) ? data : [];
-      total = Number(res.headers.get('x-total-count') || groups.length || 0);
-    }
-  } catch { }
-
-  const groupsWithEvents = await Promise.all(
-    groups.map(async (group) => {
-      const events = group?.id ? await fetchEventsForGroup(baseUrl, group.id) : [];
-      return { ...group, events };
-    })
-  );
-
+  // Data, search and paging: @adwiise/site-features/focus-groups
   return (
     <div className="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8" style={{ paddingTop: '120px' }}>
       {/* Page Header: title and intro above; image with "focus group" overlay on left */}
@@ -73,7 +43,7 @@ export default async function FocusGroupsPage() {
 
       {/* Focus Groups Grid with Search - same search bar as admin/executive-committee */}
       <div className="bg-white rounded-lg shadow-md p-6 lg:p-8 mb-8 w-full max-w-[75%] mx-auto">
-        <FocusGroupsGridWithSearch groups={groupsWithEvents} total={total} />
+        <SiteFeaturesUI><FocusGroupsList backend={sfBackend} /></SiteFeaturesUI>
       </div>
     </div>
   );

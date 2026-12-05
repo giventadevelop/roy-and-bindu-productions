@@ -12,14 +12,14 @@ import GiventaCreditLines from '@/components/GiventaCreditLines';
  * `.mh-flow-page` maps the page's generic markup onto the home tokens
  * (see src/styles/public-flow.css). ConditionalLayout skips the generic header here.
  */
-export default function EventFlowShell({ title, children }: { title: string; children: ReactNode }) {
+export default function EventFlowShell({ title, kicker, children }: { title: string; kicker?: string; children: ReactNode }) {
   return (
     <div
       className={`mh-flow-page min-h-screen bg-[#161616] text-white ${filmNunito.className} ${filmNunito.variable} ${filmPlayfair.variable}`}
     >
       <CircleHome6Header />
       <main>
-        <RbPageBanner title={title} eyebrow="R&B Productions events" />
+        <RbPageBanner title={title} eyebrow={kicker ?? 'R&B Productions events'} />
         {children}
       </main>
       <footer className={`${filmTw.footer} py-10`}>
