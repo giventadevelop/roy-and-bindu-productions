@@ -1,4 +1,5 @@
 import { clerkEnvironmentField } from '@/lib/clerkEnvironment';
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "@/styles/public-flow.css";
@@ -19,6 +20,32 @@ import { getAppUrlFromRequestHeaders, getTenantId, getApiBaseUrl, originFromRequ
 import { fetchWithJwtRetry } from "@/lib/proxyHandler";
 import { logServerFetchFailure } from "@/lib/logServerFetchFailure";
 import { isAdminRole } from "@/lib/utils";
+
+const RNB_DESC = 'Roy and Bindu Productions — events, entertainment, and community productions.';
+const RNB_OG_IMAGE = '/images/logo/roy_and_bindu_prod_logo_transparent.png';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://www.rnb-productions.com'),
+  title: {
+    default: 'Home | Roy and Bindu Productions',
+    template: '%s | Roy and Bindu Productions',
+  },
+  description: RNB_DESC,
+  applicationName: 'Roy and Bindu Productions',
+  openGraph: {
+    type: 'website',
+    siteName: 'Roy and Bindu Productions',
+    title: 'Home | Roy and Bindu Productions',
+    description: RNB_DESC,
+    images: [{ url: RNB_OG_IMAGE, alt: 'Roy and Bindu Productions logo' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Home | Roy and Bindu Productions',
+    description: RNB_DESC,
+    images: [RNB_OG_IMAGE],
+  },
+};
 
 const DEBUG_LAYOUT = process.env.NEXT_PUBLIC_DEBUG_LAYOUT === 'true';
 const debugLog = (...args: unknown[]) => { if (DEBUG_LAYOUT) console.log(...args); };
